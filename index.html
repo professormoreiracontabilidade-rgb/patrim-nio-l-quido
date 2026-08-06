@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="theme-color" content="#081a33">
+<title>Patrimônio Líquido – Reservas | Professor Moreira</title>
+<style>
+:root {
+  --navy:#081a33;
+  --navy2:#12345b;
+  --red:#d71920;
+  --gold:#f0b429;
+  --light:#f5f7fb;
+  --text:#172033;
+  --ok:#0b8f55;
+  --bad:#c7352b;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;font-family:Inter,Segoe UI,Arial,sans-serif;background:linear-gradient(135deg,#061426,#0d2f54);color:var(--text)}
+body{display:flex;justify-content:center;align-items:center;padding:14px}
+.app{width:min(100%,520px);height:min(94vh,900px);background:#fff;border-radius:28px;overflow:hidden;box-shadow:0 24px 70px rgba(0,0,0,.38);position:relative}
+.topbar{height:66px;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 16px;gap:10px}
+.brand-mini{font-weight:800;font-size:12px;letter-spacing:.5px}
+.progress-wrap{flex:1;height:8px;background:rgba(255,255,255,.18);border-radius:20px;overflow:hidden}
+#progress{height:100%;width:0;background:linear-gradient(90deg,var(--gold),#ffe28a);transition:.3s}
+#counter{font-weight:800;font-size:12px;min-width:48px;text-align:right}
+.stage{height:calc(100% - 132px);overflow:hidden;position:relative;background:var(--light)}
+.slide{display:none;height:100%;overflow-y:auto;padding:28px 22px 34px;animation:fade .28s ease}
+.slide.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.cover{background:radial-gradient(circle at top right,#1d4c80 0,#081a33 52%,#04101e 100%);color:#fff;text-align:center;justify-content:center;align-items:center;flex-direction:column}
+.cover.active{display:flex}
+.cover .brand{font-weight:900;letter-spacing:1.8px;font-size:13px;color:#d8e8ff}
+.cover h1{font-size:42px;line-height:1.02;margin:22px 0 12px;text-transform:uppercase}
+.cover h1 span{color:var(--gold)}
+.subtitle{font-size:17px;line-height:1.45;color:#dbe8f8;max-width:360px}
+.prof{margin:24px 0;font-size:22px;font-weight:900}
+.primary{border:0;border-radius:14px;background:var(--red);color:white;font-weight:900;padding:16px 22px;font-size:15px;box-shadow:0 10px 24px rgba(215,25,32,.28);cursor:pointer}
+.kicker{display:inline-block;background:#e7eef8;color:var(--navy2);font-weight:900;border-radius:999px;padding:8px 12px;font-size:12px;letter-spacing:.7px;margin-bottom:12px}
+h2{font-size:30px;line-height:1.12;margin:4px 0 20px;color:var(--navy)}
+h3{margin:4px 0 8px;color:var(--navy)}
+p,li{font-size:16px;line-height:1.55}
+.content-box,.card,.final-box{background:#fff;border:1px solid #e3e8f0;border-radius:20px;padding:18px;box-shadow:0 10px 28px rgba(22,45,78,.08)}
+.content-box strong{color:var(--navy)}
+.formula{background:var(--navy);color:#fff;padding:15px;border-radius:14px;font-weight:900;text-align:center;margin:15px 0}
+.note{background:#fff5d9;border-left:5px solid var(--gold);padding:14px;border-radius:12px;margin:14px 0;line-height:1.5}
+.grid{display:grid;gap:12px}
+.card span{display:inline-grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--red);color:#fff;font-weight:900}
+.compare{display:grid;gap:14px}
+.compare-col{background:#fff;padding:18px;border-radius:18px;border:1px solid #e1e8f0}
+.numbers{display:grid;gap:14px}
+.numbers div{background:#fff;border-radius:18px;padding:18px;border:1px solid #e1e8f0;display:flex;gap:14px;align-items:center}
+.numbers strong{font-size:28px;color:var(--red);min-width:92px}
+.numbers span{font-size:15px;line-height:1.35}
+.qtitle{font-size:21px;line-height:1.35}
+.options{display:grid;gap:10px}
+.option{text-align:left;background:#fff;border:2px solid #dfe6ef;border-radius:14px;padding:14px;font-size:15px;line-height:1.4;cursor:pointer;transition:.18s}
+.option:hover{border-color:#8aa7c8}
+.option.correct{background:#e9f8f0;border-color:var(--ok);color:#075f3a;font-weight:800}
+.option.wrong{background:#fdeceb;border-color:var(--bad);color:#8a1f18;font-weight:800}
+.option.disabled{pointer-events:none;opacity:.92}
+.feedback{margin-top:14px;font-weight:900;min-height:24px}
+.answer-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:22px}
+.answer-grid div{background:#fff;border:1px solid #dfe6ef;border-radius:12px;padding:10px;text-align:center}
+.answer-grid b{display:block;font-size:12px;color:#637186}
+.answer-grid span{font-size:22px;font-weight:900;color:var(--red)}
+.impact{font-size:24px;font-weight:900;color:var(--red)}
+.nav{height:66px;background:#fff;border-top:1px solid #e2e7ee;display:flex;align-items:center;justify-content:space-between;padding:0 16px}
+.nav button{border:0;border-radius:12px;padding:12px 18px;font-weight:900;cursor:pointer}
+#prev{background:#e7edf5;color:var(--navy)}
+#next{background:var(--navy);color:#fff}
+@media (max-width:380px){
+  h2{font-size:25px}
+  .cover h1{font-size:34px}
+  .slide{padding:22px 16px 28px}
+  .option{font-size:14px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <div class="brand-mini">PROF. MOREIRA</div>
+    <div class="progress-wrap"><div id="progress"></div></div>
+    <div id="counter">1/50</div>
+  </div>
+  <main class="stage">
+    
+<section class="slide active cover">
+  <div class="brand">CURSO DE CONTABILIDADE</div>
+  <h1>Patrimônio Líquido<br><span>Reservas</span></h1>
+  <p class="subtitle">Lei nº 6.404/76 • Teoria + 36 questões FGV</p>
+  <div class="prof">Professor Moreira</div>
+  <button class="primary" onclick="goTo(1)">COMEÇAR AGORA</button>
+</section>
+
+<section class="slide">
+  <div class="kicker">ROTEIRO DE ESTUDO</div>
+  <h2>Como usar este material</h2>
+  <div class="grid">
+    <div class="card"><span>1</span><h3>Aprenda a teoria</h3><p>Leia cada tipo de reserva em telas curtas e objetivas.</p></div>
+    <div class="card"><span>2</span><h3>Revise os limites</h3><p>Memorize percentuais, finalidades e hipóteses de utilização.</p></div>
+    <div class="card"><span>3</span><h3>Resolva as questões</h3><p>Marque uma alternativa e confira o gabarito na própria tela.</p></div>
+    <div class="card"><span>4</span><h3>Feche com revisão</h3><p>Use o quadro final para uma revisão rápida antes da prova.</p></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Art. 193</div>
+  <h2>Reserva Legal</h2>
+  <div class="content-box">
+        <p>Do lucro líquido do exercício, <strong>5%</strong> serão aplicados, antes de qualquer outra destinação, na constituição da reserva legal.</p>
+        <div class="formula">Reserva Legal do exercício = 5% do Lucro Líquido</div>
+        <p>O saldo da reserva legal não poderá exceder <strong>20% do capital social</strong>.</p>
+        <div class="note"><strong>Regra facultativa de interrupção:</strong> a companhia poderá deixar de constituí-la quando o saldo da reserva legal, somado às reservas de capital, exceder <strong>30% do capital social</strong>.</div>
+        <p><strong>Finalidade:</strong> assegurar a integridade do capital social.</p>
+        <p><strong>Utilização:</strong> somente para compensar prejuízos ou aumentar o capital.</p>
+        </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Art. 194</div>
+  <h2>Reservas Estatutárias</h2>
+  <div class="content-box">
+        <p>O estatuto poderá criar reservas desde que, para cada uma delas:</p>
+        <ol>
+          <li>indique, de modo preciso e completo, a sua finalidade;</li>
+          <li>fixe os critérios para determinar a parcela anual dos lucros líquidos destinada à sua constituição;</li>
+          <li>estabeleça o limite máximo da reserva.</li>
+        </ol>
+        <div class="note">A reserva estatutária depende de previsão expressa no estatuto social.</div>
+        </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Art. 195</div>
+  <h2>Reserva para Contingências</h2>
+  <div class="content-box">
+        <p>A assembleia-geral poderá, por proposta dos órgãos da administração, destinar parte do lucro líquido à formação de reserva destinada a compensar, em exercício futuro, a diminuição do lucro decorrente de perda julgada provável, cujo valor possa ser estimado.</p>
+        <p>A proposta deverá indicar a causa da perda prevista e justificar, com razões de prudência, a constituição da reserva.</p>
+        <div class="note"><strong>Reversão:</strong> ocorrerá no exercício em que deixarem de existir as razões que justificaram sua constituição ou no exercício em que ocorrer a perda.</div>
+        </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Art. 195-A</div>
+  <h2>Reserva de Incentivos Fiscais</h2>
+  <div class="content-box">
+        <p>A assembleia-geral poderá, por proposta dos órgãos da administração, destinar para essa reserva a parcela do lucro líquido decorrente de doações ou subvenções governamentais para investimentos.</p>
+        <p>Essa parcela poderá ser excluída da base de cálculo do dividendo obrigatório.</p>
+        </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Art. 196</div>
+  <h2>Retenção de Lucros</h2>
+  <div class="content-box">
+        <p>A assembleia-geral poderá deliberar pela retenção de parcela do lucro líquido prevista em <strong>orçamento de capital</strong> previamente aprovado.</p>
+        <p>O orçamento deverá compreender todas as fontes de recursos e aplicações de capital, fixo ou circulante.</p>
+        <div class="formula">Duração: até 5 exercícios</div>
+        <p>Admite-se prazo superior quando se tratar de execução de projeto de investimento de maior duração.</p>
+        <p>O orçamento poderá ser aprovado na assembleia-geral ordinária que deliberar sobre o balanço e deverá ser revisto anualmente quando sua duração for superior a um exercício.</p>
+        </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Art. 197</div>
+  <h2>Reserva de Lucros a Realizar</h2>
+  <div class="content-box">
+        <p>Poderá ser constituída quando o dividendo obrigatório ultrapassar a parcela realizada do lucro líquido do exercício.</p>
+        <p>Considera-se realizada a parcela do lucro líquido que exceder a soma de:</p>
+        <ol>
+          <li>resultado líquido positivo da equivalência patrimonial;</li>
+          <li>lucro, rendimento ou ganho líquido em operações ou contabilização de ativo e passivo pelo valor de mercado, cujo prazo de realização financeira ocorra após o término do exercício social seguinte.</li>
+        </ol>
+        <div class="note"><strong>Utilização:</strong> somente para pagamento do dividendo obrigatório.</div>
+        </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Arts. 198 e 199</div>
+  <h2>Limites das Reservas</h2>
+  <div class="content-box">
+        <p>A constituição de reservas estatutárias e a retenção de lucros não podem prejudicar a distribuição do dividendo obrigatório.</p>
+        <p>O saldo das reservas de lucros não poderá ultrapassar o capital social.</p>
+        <div class="note"><strong>Exceções ao limite:</strong> reservas para contingências, de incentivos fiscais e de lucros a realizar.</div>
+        <p>Atingido o limite, a assembleia deliberará sobre o excesso para:</p>
+        <ul>
+          <li>integralização do capital social;</li>
+          <li>aumento do capital social;</li>
+          <li>distribuição de dividendos.</li>
+        </ul>
+        </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Art. 200</div>
+  <h2>Reserva de Capital</h2>
+  <div class="content-box">
+        <p>As reservas de capital somente poderão ser utilizadas para:</p>
+        <ol>
+          <li>absorção de prejuízos que ultrapassarem os lucros acumulados e as reservas de lucros;</li>
+          <li>resgate, reembolso ou compra de ações;</li>
+          <li>resgate de partes beneficiárias;</li>
+          <li>incorporação ao capital social;</li>
+          <li>pagamento de dividendo a ações preferenciais, quando essa vantagem lhes for assegurada.</li>
+        </ol>
+        <div class="note">A reserva constituída com o produto da venda de partes beneficiárias poderá ser destinada ao resgate desses títulos.</div>
+        </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">MAPA MENTAL</div>
+  <h2>Reservas de Lucros × Reserva de Capital</h2>
+  <div class="compare">
+    <div class="compare-col">
+      <h3>Reservas de Lucros</h3>
+      <p>Originam-se do lucro líquido e possuem finalidade definida em lei ou estatuto.</p>
+      <ul>
+        <li>Legal</li>
+        <li>Estatutárias</li>
+        <li>Contingências</li>
+        <li>Incentivos fiscais</li>
+        <li>Lucros a realizar</li>
+        <li>Retenção de lucros</li>
+      </ul>
+    </div>
+    <div class="compare-col">
+      <h3>Reserva de Capital</h3>
+      <p>Recebe valores de transações de capital que não transitam pelo resultado como receita.</p>
+      <ul>
+        <li>Ágio na emissão de ações</li>
+        <li>Alienação de bônus de subscrição</li>
+        <li>Outras transações de capital com sócios</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker">REVISÃO RÁPIDA</div>
+  <h2>Números que você precisa memorizar</h2>
+  <div class="numbers">
+    <div><strong>5%</strong><span>do lucro líquido para a reserva legal</span></div>
+    <div><strong>20%</strong><span>limite da reserva legal sobre o capital social</span></div>
+    <div><strong>30%</strong><span>reserva legal + reservas de capital: possibilidade de interrupção</span></div>
+    <div><strong>5 anos</strong><span>duração normal do orçamento de capital</span></div>
+  </div>
+</section>
+
+<section class="slide question-slide">
+  <div class="kicker">QUESTÃO 01 • FGV</div>
+  <h2 class="qtitle">Em uma empresa S/A, a diferença entre o valor dos ativos e o dos passivos representa o Patrimônio Líquido no Balanço Patrimonial. Nesse sentido, o Patrimônio Líquido é subdividido em diversas contas em que:</h2>
+  <div class="options"><button class="option" onclick="selectAnswer(this, 'B')">a) a conta de Ajuste de Avaliação Patrimonial é considerada uma Reserva de Lucros;</button><button class="option" onclick="selectAnswer(this, 'B')">b) a reserva legal tem como finalidade garantir a integridade do capital social e é a única de constituição obrigatória;</button><button class="option" onclick="selectAnswer(this, 'B')">c) a conta “ações em tesouraria” representa as ações da empresa adquiridas por ela mesma e que aumentam o PL;</button><button class="option" onclick="selectAnswer(this, 'B')">d) a reserva de contingências tem como finalidade compensar, em exercício passado, a diminuição do lucro decorrente de perda julgada provável;</button><button class="option" onclick="selectAnswer(this, 'B')">e) a constituição da reserva de lucros a realizar é obrigatória naquele exercício em que o montante do dividendo obrigatório ultrapassar a parcela realizada do lucro líquido.</button></div>
+  <div class="feedback"></div>
+</section>
+
+<section class="slide question-slide">
+  <div class="kicker">QUESTÃO 02 • FGV</div>
+  <h2 class="qtitle">De acordo com a Lei nº 6.404/76 e modificações, o saldo da soma de algumas reservas de lucros não poderá ultrapassar o capital social. Assinale a opção que indica apenas as reservas consideradas para o cálculo.</h2>
+  <div class="options"><button class="option" onclick="selectAnswer(this, 'A')">a) Legal e estatutária.</button><button class="option" onclick="selectAnswer(this, 'A')">b) Legal e para contingências.</button><button class="option" onclick="selectAnswer(this, 'A')">c) Estatutária e de incentivos fiscais.</button><button class="option" onclick="selectAnswer(this, 'A')">d) Para contingências e de incentivos fiscais.</button><button class="option" onclick="selectAnswer(this, 'A')">e) De lucros a realizar e de lucros para expansão.</button></div>
+  <div class="feedback"></div>
+</section>
+
+<section class="slide question-slide">
+  <div class="kicker">QUESTÃO 03 • FGV</div>
+  <h2 class="qtitle">O estatuto de uma sociedade empresária previa, anualmente, a constituição de uma reserva com o intuito de segregar uma parcela dos lucros, correspondente a prováveis perdas extraordinárias futuras. Ao final de cada exercício, a sociedade deveria constituir reserva</h2>
+  <div class="options"><button class="option" onclick="selectAnswer(this, 'D')">a) legal.</button><button class="option" onclick="selectAnswer(this, 'D')">b) estatutária.</button><button class="option" onclick="selectAnswer(this, 'D')">c) para retenção.</button><button class="option" onclick="selectAnswer(this, 'D')">d) para contingências.</button><button class="option" onclick="selectAnswer(this, 'D')">e) de lucros a realizar.</button></div>
+  <div class="feedback"></div>
+</section>
+
+<section class="slide question-slide">
+  <div class="kicker">QUESTÃO 04 • FGV</div>
+  <h2 class="qtitle">O saldo das reservas de lucros, exceto as para contingências, de incentivos fiscais e de lucros a realizar, não poderá ultrapassar o capital social. Atingindo esse limite, a aplicação do excesso poderá ser feita</h2>
+  <div class="options"><button class="option" onclick="selectAnswer(this, 'E')">a) na liquidação de passivos ou na compra de ativos.</button><button class="option" onclick="selectAnswer(this, 'E')">b) no aumento do capital social ou na compra de ações em tesouraria.</button><button class="option" onclick="selectAnswer(this, 'E')">c) na constituição de reservas de lucros para expansão ou na compra de ações em tesouraria.</button><button class="option" onclick="selectAnswer(this, 'E')">d) na constituição de reservas de lucros para expansão ou na distribuição de dividendos.</button><button class="option" onclick="selectAnswer(this, 'E')">e) no aumento do capital social ou na distribuição de dividendos.</button></div>
+  <div class="feedback"></div>
+</section>
+
+<section class="slide question-slide">
+  <div class="kicker">QUESTÃO 05 • FGV</div>
+  <h2 class="qtitle">Assinale a opção que indica a contabilização da contrapartida do lançamento da reversão da reserva de lucros a realizar constituída em anos anteriores, quando os lucros nela contidos forem realizados financeiramente.</h2>
+  <div class="options"><button class="option" onclick="selectAnswer(this, 'B')">a) Dividendos a pagar.</button><button class="option" onclick="selectAnswer(this, 'B')">b) Lucros acumulados.</button><button class="option" onclick="selectAnswer(this, 'B')">c) Reserva de lucros.</button><button class="option" onclick="selectAnswer(this, 'B')">d) Ações em Tesouraria.</button><button class="option" onclick="selectAnswer(this, 'B')">e) Reserva de Ágio.</button></div>
+  <div class="feedback"></div>
+</section>
+
+<section class="slide question-slide">
+  <div class="kicker">QUESTÃO 06 • FGV</div>
+  <h2 class="qtitle">Assinale a opção que indica a reserva constituída no patrimônio líquido com o objetivo de segregar uma parcela de lucros correspondente a prováveis perdas extraordinárias futuras.</h2>
+  <div class="options"><button class="option" onclick="selectAnswer(this, 'C')">a) Legal.</button><button class="option" onclick="selectAnswer(this, 'C')">b) Estatutárias.</button><button class="option" onclick="selectAnswer(this, 'C')">c) Para contingências.</button><button class="option" onclick="selectAnswer(this, 'C')">d) De lucros a realizar.</button><button class="option" onclick="selectAnswer(this, 'C')">e) De lucros para expansão.</button></div>
+  <div class="feedback"></div>
+</section>
+
+<section class="slide question-slide">
+  <div class="kicker">QUESTÃO 07 • FGV</div>
+  <h2 class="qtitle">No exercício de X0, uma sociedade empresária constituiu reserva para contingências, no valor de R$ 20.000, pois previa uma perda extraordinária futura. Assinale o efeito que pode ocorrer em decorrência dessa constituição.</h2>
+  <div class="options"><button class="option" onclick="selectAnswer(this, 'E')">a) Antecipação de possíveis prejuízos.</button><button class="option" onclick="selectAnswer(this, 'E')">b) Obediência ao regime de competência.</button><button class="option" onclick="selectAnswer(this, 'E')">c) Economia de imposto de renda a pagar.</button><button class="option" onclick="selectAnswer(this, 'E')">d) Reconhecimento de perdas possíveis realizadas.</button><button class="option" onclick="selectAnswer(this, 'E')">e) Uniformização dos dividendos anuais distribuídos.</button></div>
+  <div class="feedback"></div>
+</section>
+
+<section class="slide question-slide">
+  <div class="kicker">QUESTÃO 08 • FGV</div>
+  <h2 class="qtitle">O saldo das reservas de lucros ultrapassou em 15% o valor do capital social, sem reservas para contingências, de lucros a realizar ou de incentivos fiscais. Assinale a afirmativa correta.</h2>
+  <div class="options"><button class="option" onclick="selectAnswer(this, 'E')">a) O Conselho de Administração deliberará sobre o excesso.</button><button class="option" onclick="selectAnswer(this, 'E')">b) O Conselho Fiscal deliberará sobre o excesso.</button><button class="option" onclick="selectAnswer(this, 'E')">c) A Diretoria deliberará sobre o excesso.</button><button class="option" onclick="selectAnswer(this, 'E')">d) O acionista controlador encaminhará proposta ao Conselho de Administração.</button><button class="option" onclick="selectAnswer(this, 'E')">e) A Assembleia Geral deliberará sobre a aplicação do excesso na integralização ou aumento do capital social ou na distribuição de dividendos.</button></div>
+  <div class="feedback"></div>
+</section>
+
+<section class="slide question-slide">
+  <div class="kicker">QUESTÃO 09 • FGV</div>
+  <h2 class="qtitle">Uma entidade pode aumentar o capital social por captação de novos sócios ou por incorporação de valores já reconhecidos no Patrimônio Líquido. O item que pode ter valores alocados para aumento do capital social é:</h2>
+  <div class="options"><button class="option" onclick="selectAnswer(this, 'D')">a) ações em tesouraria;</button><button class="option" onclick="selectAnswer(this, 'D')">b) ajustes acumulados de conversão;</button><button class="option" onclick="selectAnswer(this, 'D')">c) ajustes de avaliação patrimonial;</button><button class="option" onclick="selectAnswer(this, 'D')">d) reservas de lucros;</button><button class="option" onclick="selectAnswer(this, 'D')">e) resultado de operações com acionistas não controladores.</button></div>
+  <div class="feedback"></div>
+</section>
+
+<section class="slide question-slide">
+  <div class="kicker">QUESTÃO 10 • FGV</div>
+  <h2 class="qtitle">Assinale a opção que indica o objetivo da constituição da reserva de contingências.</h2>
+  <div class="options"><button class="option" onclick="selectAnswer(this, 'A')">a) Equalizar a distribuição de dividendos quando se prevê diminuição no lucro líquido ou prejuízo, decorrentes de fatos extraordinários futuros.</button><button class="option" onclick="selectAnswer(this, 'A')">b) Equalizar dividendos quando se prevê perda em causas judiciais.</button><button class="option" onclick="selectAnswer(this, 'A')">c) Garantir o financiamento da expansão da entidade.</button><button class="option" onclick="selectAnswer(this, 'A')">d) Evitar que a empresa apure prejuízo.</button><button class="option" onclick="selectAnswer(this, 'A')">e) Equalizar dividendos quando há ativos contingentes não reconhecidos.</button></div>
+  <div class="feedback"></div>
+</section>
+
+<section class="slide question-slide">
+  <div class="kicker">QUESTÃO 11 • FGV</div>
+  <h2 class="qtitle">Assinale a opção que indica, no patrimônio líquido, o item que faz parte da reserva de lucro.</h2>
+  <div class="options"><button class="option" onclick="selectAnswer(this, 'C')">a) Ágio na emissão de ações.</button><button class="option" onclick="selectAnswer(this, 'C')">b) Reserva especial de ágio na incorporação.</button><button class="option" onclick="selectAnswer(this, 'C')">c) Reserva de incentivos fiscais.</button><button class="option" onclick="selectAnswer(this, 'C')">d) Alienação de bônus de subscrição.</button><button class="option" onclick="selectAnswer(this, 'C')">e) Alienação de partes beneficiárias.</button></div>
+  <div class="feedback"></div>
+</section>
+
+<section class="slide question-slide">
+  <div class="kicker">QUESTÃO 12 • FGV</div>
+  <h2 class="qtitle">A Cia. P reconheceu receita de equivalência patrimonial de R$ 100.000 e analisou a retenção integral do valor. Assinale a reserva que deveria ser constituída.</h2>
+  <div class="options"><button class="option" onclick="selectAnswer(this, 'C')">a) Reserva de contingência.</button><button class="option" onclick="selectAnswer(this, 'C')">b) Reserva estatutária.</button><button class="option" onclick="selectAnswer(this, 'C')">c) Reserva de lucros a realizar.</button><button class="option" onclick="selectAnswer(this, 'C')">d) Reserva de equivalência patrimonial.</button><button class="option" onclick="selectAnswer(this, 'C')">e) Reserva de capital.</button></div>
+  <div class="feedback"></div>
+</section>
+
+<section class="slide question-slide">
+  <div class="kicker">QUESTÃO 13 • FGV</div>
+  <h2 class="qtitle">Uma entidade apresenta resultados positivos apenas em anos de eleição presidencial. Em 2018, deseja separar parte do lucro para compensar perdas dos exercícios seguintes. Assinale o procedimento contábil proposto.</h2>
+  <div class="options"><button class="option" onclick="selectAnswer(this, 'B')">a) Constituição de reserva de capital.</button><button class="option" onclick="selectAnswer(this, 'B')">b) Constituição de reserva para contingências.</button><button class="option" onclick="selectAnswer(this, 'B')">c) Constituição de provisão para contingências.</button><button class="option" onclick="selectAnswer(this, 'B')">d) Constituição de passivo contingente.</button><button class="option" onclick="selectAnswer(this, 'B')">e) Constituição de ativo contingente.</button></div>
+  <div class="feedback"></div>
+</section>
+
+<section class="slide question-slide">
+  <div class="kicker">QUESTÃO 14 • FGV</div>
+  <h2 class="qtitle">Assinale a reserva que pode ser utilizada para compensar prejuízos e aumentar o capital social de uma companhia.</h2>
+  <div class="options"><button class="option" onclick="selectAnswer(this, 'D')">a) Reserva de contingências.</button><button class="option" onclick="selectAnswer(this, 'D')">b) Reserva de capital.</button><button class="option" onclick="selectAnswer(this, 'D')">c) Reserva de lucros a realizar.</button><button class="option" onclick="selectAnswer(this, 'D')">d) Reserva legal.</button><button class="option" onclick="selectAnswer(this, 'D')">e) Reserva estatutária.</button></div>
+  <div class="feedback"></div>
+</section>
+
+<section class="slide question-slide">
+  <div class="kicker">QUESTÃO 15 • FGV</div>
+  <h2 class="qtitle">A reserva de lucros a realizar evita que a distribuição de dividendos obrigatórios seja superior à parcela realizada do lucro. O item passível de sua constituição é</h2>
+  <div class="options"><button class="option" onclick="selectAnswer(this, 'D')">a) resultado líquido positivo da venda a prazo de ativo não circulante.</button><button class="option" onclick="selectAnswer(this, 'D')">b) resultado líquido positivo da venda a prazo de estoque com prazo superior a um ano.</button><button class="option" onclick="selectAnswer(this, 'D')">c) resultado líquido positivo na venda a prazo de propriedade para investimento.</button><button class="option" onclick="selectAnswer(this, 'D')">d) resultado líquido positivo da equivalência patrimonial.</button><button class="option" onclick="selectAnswer(this, 'D')">e) ajuste líquido positivo a valor justo de título patrimonial.</button></div>
+  <div class="feedback"></div>
+</section>
+
+<section class="slide question-slide">
+  <div class="kicker">QUESTÃO 16 • FGV</div>
+  <h2 class="qtitle">Assinale o caso em que pode haver constituição da Reserva de Lucros a Realizar.</h2>
+  <div class="options"><button class="option" onclick="selectAnswer(this, 'E')">a) Venda de ativo imobilizado à vista.</button><button class="option" onclick="selectAnswer(this, 'E')">b) Receita de vendas em empresa sazonal.</button><button class="option" onclick="selectAnswer(this, 'E')">c) Recebimento de incentivos fiscais.</button><button class="option" onclick="selectAnswer(this, 'E')">d) Receita financeira.</button><button class="option" onclick="selectAnswer(this, 'E')">e) Receita de equivalência patrimonial.</button></div>
+  <div class="feedback"></div>
+</section>
+
+<section class="slide question-slide">
+  <div class="kicker">QUESTÃO 17 • FGV</div>
+  <h2 class="qtitle">Assinale o item do Patrimônio Líquido em que os incentivos fiscais decorrentes de doações ou subvenções governamentais para investimentos devem ser evidenciados.</h2>
+  <div class="options"><button class="option" onclick="selectAnswer(this, 'E')">a) Capital Social.</button><button class="option" onclick="selectAnswer(this, 'E')">b) Outros resultados abrangentes.</button><button class="option" onclick="selectAnswer(this, 'E')">c) Ações em Tesouraria.</button><button class="option" onclick="selectAnswer(this, 'E')">d) Reserva de capital.</button><button class="option" onclick="selectAnswer(this, 'E')">e) Reserva de lucros.</button></div>
+  <div class="feedback"></div>
+</section>
+
+<section class="slide question-slide">
+  <div class="kicker">QUESTÃO 18 • FGV</div>
+  <h2 class="qtitle">Assinale a conta que representa exemplo de reserva de lucros.</h2>
+  <div class="options"><button class="option" onclick="selectAnswer(this, 'E')">a) Ágio na emissão de ações.</button><button class="option" onclick="selectAnswer(this, 'E')">b) Alienação de bônus de subscrição.</button><button class="option" onclick="selectAnswer(this, 'E')">c) Alienação de partes beneficiárias.</button><button class="option" onclick="selectAnswer(this, 'E')">d) Reserva especial de ágio na incorporação.</button><button class="option" onclick="selectAnswer(this, 'E')">e) Reserva de incentivos fiscais.</button></div>
+  <div class="feedback"></div>
+</section>
+
+<section class="slide question-slide">
+  <div class="kicker">QUESTÃO 19 • FGV</div>
+  <h2 class="qtitle">Assinale possíveis utilizações da reserva legal.</h2>
+  <div class="options"><button class="option" onclick="selectAnswer(this, 'A')">a) Compensação de prejuízo e aumento do capital social.</button><button class="option" onclick="selectAnswer(this, 'A')">b) Distribuição de dividendos e valorização da entidade.</button><button class="option" onclick="selectAnswer(this, 'A')">c) Aumento do capital social e distribuição de dividendos.</button><button class="option" onclick="selectAnswer(this, 'A')">d) Economia para períodos futuros e atendimento a projeto de expansão.</button><button class="option" onclick="selectAnswer(this, 'A')">e) Atendimento a projeto de expansão e compensação de prejuízo.</button></div>
+  <div class="feedback"></div>
+</section>
+
+<section class="slide question-slide">
+  <div class="kicker">QUESTÃO 20 • FGV</div>
+  <h2 class="qtitle">De acordo com a Lei nº 6.404/76, o prejuízo do exercício será obrigatoriamente absorvido, nessa ordem,</h2>
+  <div class="options"><button class="option" onclick="selectAnswer(this, 'D')">a) pelos lucros acumulados, pelas reservas de lucros e pela reserva de capital.</button><button class="option" onclick="selectAnswer(this, 'D')">b) pelas reservas de lucros, pela reserva legal e pelos lucros acumulados.</button><button class="option" onclick="selectAnswer(this, 'D')">c) pela reserva de capital, pelos lucros acumulados e pela reserva legal.</button><button class="option" onclick="selectAnswer(this, 'D')">d) pelos lucros acumulados, pelas reservas de lucros e pela reserva legal.</button><button class="option" onclick="selectAnswer(this, 'D')">e) pela reserva legal, pelos lucros acumulados e pelas reservas de lucros.</button></div>
+  <div class="feedback"></div>
+</section>
+
+<section class="slide question-slide">
+  <div class="kicker">QUESTÃO 21 • FGV</div>
+  <h2 class="qtitle">Uma empresa vende mascotes para a Copa do Mundo e deseja separar parte do lucro para compensar eventuais perdas nos anos seguintes. Para isso, deverá constituir uma</h2>
+  <div class="options"><button class="option" onclick="selectAnswer(this, 'C')">a) Provisão para Riscos Fiscais.</button><button class="option" onclick="selectAnswer(this, 'C')">b) Provisão para Contingências.</button><button class="option" onclick="selectAnswer(this, 'C')">c) Reserva para Contingências.</button><button class="option" onclick="selectAnswer(this, 'C')">d) Reserva Estatutária.</button><button class="option" onclick="selectAnswer(this, 'C')">e) Reserva de Lucros.</button></div>
+  <div class="feedback"></div>
+</section>
+
+<section class="slide question-slide">
+  <div class="kicker">QUESTÃO 22 • FGV</div>
+  <h2 class="qtitle">Uma entidade recebeu subvenções governamentais para investimentos no valor de R$ 50.000. A correta evidenciação é na conta</h2>
+  <div class="options"><button class="option" onclick="selectAnswer(this, 'A')">a) Reserva de Lucros.</button><button class="option" onclick="selectAnswer(this, 'A')">b) Reserva de Capital.</button><button class="option" onclick="selectAnswer(this, 'A')">c) Reserva Legal.</button><button class="option" onclick="selectAnswer(this, 'A')">d) Reserva Especial para Dividendo Obrigatório não Distribuído.</button><button class="option" onclick="selectAnswer(this, 'A')">e) Reserva Especial de Ágio.</button></div>
+  <div class="feedback"></div>
+</section>
+
+<section class="slide question-slide">
+  <div class="kicker">QUESTÃO 23 • FGV</div>
+  <h2 class="qtitle">Devido ao risco de falta de energia elétrica no futuro, a direção propôs a não distribuição de dividendos. O procedimento contábil é denominado</h2>
+  <div class="options"><button class="option" onclick="selectAnswer(this, 'B')">a) constituição de provisão para contingências.</button><button class="option" onclick="selectAnswer(this, 'B')">b) constituição de reserva para contingências.</button><button class="option" onclick="selectAnswer(this, 'B')">c) constituição de passivo derivado da apropriação por competência.</button><button class="option" onclick="selectAnswer(this, 'B')">d) evidenciação em nota explicativa.</button><button class="option" onclick="selectAnswer(this, 'B')">e) constituição de reserva de capital.</button></div>
+  <div class="feedback"></div>
+</section>
+
+<section class="slide question-slide">
+  <div class="kicker">QUESTÃO 24 • FGV</div>
+  <h2 class="qtitle">A reserva de lucro que utiliza como limite percentual do capital social atualizado é denominada</h2>
+  <div class="options"><button class="option" onclick="selectAnswer(this, 'B')">a) contingência.</button><button class="option" onclick="selectAnswer(this, 'B')">b) legal.</button><button class="option" onclick="selectAnswer(this, 'B')">c) lucros a realizar.</button><button class="option" onclick="selectAnswer(this, 'B')">d) de capital.</button><button class="option" onclick="selectAnswer(this, 'B')">e) futuro aumento de capital.</button></div>
+  <div class="feedback"></div>
+</section>
+
+<section class="slide question-slide">
+  <div class="kicker">QUESTÃO 25 • FGV</div>
+  <h2 class="qtitle">As reservas de lucros previstas na Lei nº 6.404/76 estão relacionadas nas alternativas, à exceção de uma. Assinale-a.</h2>
+  <div class="options"><button class="option" onclick="selectAnswer(this, 'B')">a) Reserva legal.</button><button class="option" onclick="selectAnswer(this, 'B')">b) Reserva de reavaliação.</button><button class="option" onclick="selectAnswer(this, 'B')">c) Reservas para contingências.</button><button class="option" onclick="selectAnswer(this, 'B')">d) Reservas de incentivos fiscais.</button><button class="option" onclick="selectAnswer(this, 'B')">e) Reservas de lucros a realizar.</button></div>
+  <div class="feedback"></div>
+</section>
+
+<section class="slide question-slide">
+  <div class="kicker">QUESTÃO 26 • FGV</div>
+  <h2 class="qtitle">A reserva constituída para assegurar a integridade do capital social é denominada Reserva</h2>
+  <div class="options"><button class="option" onclick="selectAnswer(this, 'E')">a) de Lucros.</button><button class="option" onclick="selectAnswer(this, 'E')">b) de Contingência.</button><button class="option" onclick="selectAnswer(this, 'E')">c) de Reavaliação.</button><button class="option" onclick="selectAnswer(this, 'E')">d) Estatutária.</button><button class="option" onclick="selectAnswer(this, 'E')">e) Legal.</button></div>
+  <div class="feedback"></div>
+</section>
+
+<section class="slide question-slide">
+  <div class="kicker">QUESTÃO 27 • FGV</div>
+  <h2 class="qtitle">Uma sociedade atualiza internamente suas demonstrações pelos efeitos inflacionários. A contrapartida do ajuste do capital deve ser contabilizada, gerencialmente, em</h2>
+  <div class="options"><button class="option" onclick="selectAnswer(this, 'B')">a) Reserva de Lucros.</button><button class="option" onclick="selectAnswer(this, 'B')">b) Reserva de Capital.</button><button class="option" onclick="selectAnswer(this, 'B')">c) Receita Financeira.</button><button class="option" onclick="selectAnswer(this, 'B')">d) Receita Operacional.</button><button class="option" onclick="selectAnswer(this, 'B')">e) Outras receitas operacionais.</button></div>
+  <div class="feedback"></div>
+</section>
+
+<section class="slide question-slide">
+  <div class="kicker">QUESTÃO 28 • FGV</div>
+  <h2 class="qtitle">Em uma sociedade empresária, as reservas de capital representam</h2>
+  <div class="options"><button class="option" onclick="selectAnswer(this, 'B')">a) lucros obtidos e retidos com finalidade específica.</button><button class="option" onclick="selectAnswer(this, 'B')">b) valores recebidos que não transitaram e não transitarão pelo resultado como receitas, pois derivam de transações de capital com os sócios.</button><button class="option" onclick="selectAnswer(this, 'B')">c) valores integralizados pelos sócios para expansão.</button><button class="option" onclick="selectAnswer(this, 'B')">d) valores gerados internamente incorporados ao capital.</button><button class="option" onclick="selectAnswer(this, 'B')">e) contrapartidas de aumentos de valor de ativos avaliados a valor justo.</button></div>
+  <div class="feedback"></div>
+</section>
+
+<section class="slide question-slide">
+  <div class="kicker">QUESTÃO 29 • FGV</div>
+  <h2 class="qtitle">Assinale quando as reservas de capital podem ser utilizadas.</h2>
+  <div class="options"><button class="option" onclick="selectAnswer(this, 'D')">a) Reversão de provisões e dividendos a ações ordinárias e preferenciais.</button><button class="option" onclick="selectAnswer(this, 'D')">b) Compensação de perdas extraordinárias e projetos de expansão.</button><button class="option" onclick="selectAnswer(this, 'D')">c) Incorporação ao capital e aumento de investimento em coligadas.</button><button class="option" onclick="selectAnswer(this, 'D')">d) Resgate, reembolso ou compra de ações e absorção de prejuízos que ultrapassarem as reservas de lucros.</button><button class="option" onclick="selectAnswer(this, 'D')">e) Pagamento de dividendos sobre lucros não realizados e resgate de partes beneficiárias.</button></div>
+  <div class="feedback"></div>
+</section>
+
+<section class="slide question-slide">
+  <div class="kicker">QUESTÃO 30 • FGV</div>
+  <h2 class="qtitle">Custos de transação incorridos em operação de emissão de títulos patrimoniais que não foi concluída devem ser contabilizados como</h2>
+  <div class="options"><button class="option" onclick="selectAnswer(this, 'B')">a) Passivo no Balanço Patrimonial de X1.</button><button class="option" onclick="selectAnswer(this, 'B')">b) Despesa na Demonstração do Resultado do Exercício de X1.</button><button class="option" onclick="selectAnswer(this, 'B')">c) Redutora do patrimônio líquido no Balanço Patrimonial de X1.</button><button class="option" onclick="selectAnswer(this, 'B')">d) Despesa na DRE de X0, reapresentada.</button><button class="option" onclick="selectAnswer(this, 'B')">e) Redutora do patrimônio líquido em X0, reapresentado.</button></div>
+  <div class="feedback"></div>
+</section>
+
+<section class="slide question-slide">
+  <div class="kicker">QUESTÃO 31 • FGV</div>
+  <h2 class="qtitle">No patrimônio líquido, os valores recebidos que não transitam e não irão transitar pelo resultado como receita, por derivarem de transações de capital com os sócios, são contabilizados na</h2>
+  <div class="options"><button class="option" onclick="selectAnswer(this, 'B')">a) reserva legal.</button><button class="option" onclick="selectAnswer(this, 'B')">b) reserva de capital.</button><button class="option" onclick="selectAnswer(this, 'B')">c) reserva de lucros.</button><button class="option" onclick="selectAnswer(this, 'B')">d) reserva para contingências.</button><button class="option" onclick="selectAnswer(this, 'B')">e) ajuste de avaliação patrimonial.</button></div>
+  <div class="feedback"></div>
+</section>
+
+<section class="slide question-slide">
+  <div class="kicker">QUESTÃO 32 • FGV</div>
+  <h2 class="qtitle">No Patrimônio Líquido, os valores recebidos para reforço de capital e que não transitam pelo resultado como receitas são contabilizados como</h2>
+  <div class="options"><button class="option" onclick="selectAnswer(this, 'B')">a) Capital Social.</button><button class="option" onclick="selectAnswer(this, 'B')">b) Reservas de Capital.</button><button class="option" onclick="selectAnswer(this, 'B')">c) Ajustes de Avaliação Patrimonial.</button><button class="option" onclick="selectAnswer(this, 'B')">d) Reservas de Lucros.</button><button class="option" onclick="selectAnswer(this, 'B')">e) Reservas de incorporação.</button></div>
+  <div class="feedback"></div>
+</section>
+
+<section class="slide question-slide">
+  <div class="kicker">QUESTÃO 33 • FGV</div>
+  <h2 class="qtitle">A diferença entre o preço de subscrição pago pelos acionistas e o valor nominal das ações deve ser contabilizada na conta</h2>
+  <div class="options"><button class="option" onclick="selectAnswer(this, 'C')">a) receita operacional.</button><button class="option" onclick="selectAnswer(this, 'C')">b) receita financeira.</button><button class="option" onclick="selectAnswer(this, 'C')">c) reserva de capital.</button><button class="option" onclick="selectAnswer(this, 'C')">d) reserva legal.</button><button class="option" onclick="selectAnswer(this, 'C')">e) reserva de lucros a realizar.</button></div>
+  <div class="feedback"></div>
+</section>
+
+<section class="slide question-slide">
+  <div class="kicker">QUESTÃO 34 • FGV</div>
+  <h2 class="qtitle">Uma sociedade adquiriu ações próprias e, depois, vendeu parte por valor superior ao custo de aquisição. A diferença deve ser creditada em</h2>
+  <div class="options"><button class="option" onclick="selectAnswer(this, 'A')">a) Reserva de capital.</button><button class="option" onclick="selectAnswer(this, 'A')">b) Reserva de lucros.</button><button class="option" onclick="selectAnswer(this, 'A')">c) Ajuste de avaliação patrimonial.</button><button class="option" onclick="selectAnswer(this, 'A')">d) Receitas operacionais.</button><button class="option" onclick="selectAnswer(this, 'A')">e) Outras receitas operacionais.</button></div>
+  <div class="feedback"></div>
+</section>
+
+<section class="slide question-slide">
+  <div class="kicker">QUESTÃO 35 • FGV</div>
+  <h2 class="qtitle">As reservas de capital podem ter as utilizações a seguir, à exceção de uma. Assinale-a.</h2>
+  <div class="options"><button class="option" onclick="selectAnswer(this, 'D')">a) Incorporação ao capital.</button><button class="option" onclick="selectAnswer(this, 'D')">b) Resgate de partes beneficiárias.</button><button class="option" onclick="selectAnswer(this, 'D')">c) Resgate, reembolso ou compra de ações.</button><button class="option" onclick="selectAnswer(this, 'D')">d) Absorção de prejuízo quando esses forem inferiores às reservas de lucros.</button><button class="option" onclick="selectAnswer(this, 'D')">e) Pagamento de dividendo cumulativo a ações preferenciais quando a vantagem estiver assegurada.</button></div>
+  <div class="feedback"></div>
+</section>
+
+<section class="slide question-slide">
+  <div class="kicker">QUESTÃO 36 • FGV</div>
+  <h2 class="qtitle">Uma empresa emitiu bônus de subscrição. O valor recebido deve ser reconhecido no balanço patrimonial como</h2>
+  <div class="options"><button class="option" onclick="selectAnswer(this, 'D')">a) Reserva de Lucros.</button><button class="option" onclick="selectAnswer(this, 'D')">b) Lucros Acumulados.</button><button class="option" onclick="selectAnswer(this, 'D')">c) Ações em Tesouraria.</button><button class="option" onclick="selectAnswer(this, 'D')">d) Reserva de Capital.</button><button class="option" onclick="selectAnswer(this, 'D')">e) Capital Social.</button></div>
+  <div class="feedback"></div>
+</section>
+
+<section class="slide">
+  <div class="kicker">GABARITO GERAL</div>
+  <h2>Confira seu desempenho</h2>
+  <div class="answer-grid">
+<div><b>01</b><span>B</span></div><div><b>02</b><span>A</span></div><div><b>03</b><span>D</span></div><div><b>04</b><span>E</span></div><div><b>05</b><span>B</span></div><div><b>06</b><span>C</span></div><div><b>07</b><span>E</span></div><div><b>08</b><span>E</span></div><div><b>09</b><span>D</span></div><div><b>10</b><span>A</span></div><div><b>11</b><span>C</span></div><div><b>12</b><span>C</span></div><div><b>13</b><span>B</span></div><div><b>14</b><span>D</span></div><div><b>15</b><span>D</span></div><div><b>16</b><span>E</span></div><div><b>17</b><span>E</span></div><div><b>18</b><span>E</span></div><div><b>19</b><span>A</span></div><div><b>20</b><span>D</span></div><div><b>21</b><span>C</span></div><div><b>22</b><span>A</span></div><div><b>23</b><span>B</span></div><div><b>24</b><span>B</span></div><div><b>25</b><span>B</span></div><div><b>26</b><span>E</span></div><div><b>27</b><span>B</span></div><div><b>28</b><span>B</span></div><div><b>29</b><span>D</span></div><div><b>30</b><span>B</span></div><div><b>31</b><span>B</span></div><div><b>32</b><span>B</span></div><div><b>33</b><span>C</span></div><div><b>34</b><span>A</span></div><div><b>35</b><span>D</span></div><div><b>36</b><span>D</span></div>
+  </div>
+  <button class="primary" onclick="goTo(0)">REINICIAR MATERIAL</button>
+</section>
+
+<section class="slide">
+  <div class="kicker">ENCERRAMENTO</div>
+  <h2>Missão cumprida!</h2>
+  <div class="final-box">
+    <p>Você revisou os principais dispositivos da Lei nº 6.404/76 sobre reservas e praticou 36 questões da FGV.</p>
+    <p class="impact">A repetição transforma conteúdo em domínio.</p>
+    <p><strong>Curso de Contabilidade Professor Moreira</strong></p>
+  </div>
+</section>
+
+  </main>
+  <div class="nav">
+    <button id="prev" onclick="prevSlide()">← VOLTAR</button>
+    <button id="next" onclick="nextSlide()">AVANÇAR →</button>
+  </div>
+</div>
+<script>
+const slides=[...document.querySelectorAll('.slide')];
+let current=0;
+
+function update(){
+  slides.forEach((s,i)=>s.classList.toggle('active',i===current));
+  document.getElementById('counter').textContent=`${current+1}/${slides.length}`;
+  document.getElementById('progress').style.width=`${((current+1)/slides.length)*100}%`;
+  document.getElementById('prev').style.visibility=current===0?'hidden':'visible';
+  document.getElementById('next').textContent=current===slides.length-1?'INÍCIO ↺':'AVANÇAR →';
+}
+function nextSlide(){
+  current = current===slides.length-1 ? 0 : current+1;
+  update();
+}
+function prevSlide(){
+  if(current>0) current--;
+  update();
+}
+function goTo(i){current=i;update();}
+function selectAnswer(btn, correct){
+  const box=btn.closest('.question-slide');
+  const buttons=[...box.querySelectorAll('.option')];
+  const chosen=btn.textContent.trim().charAt(0).toUpperCase();
+  buttons.forEach(b=>{
+    b.classList.add('disabled');
+    const letter=b.textContent.trim().charAt(0).toUpperCase();
+    if(letter===correct) b.classList.add('correct');
+  });
+  if(chosen!==correct) btn.classList.add('wrong');
+  box.querySelector('.feedback').textContent = chosen===correct
+    ? '✅ Resposta correta!'
+    : `❌ Resposta incorreta. Gabarito: ${correct}.`;
+}
+document.addEventListener('keydown',e=>{
+  if(e.key==='ArrowRight') nextSlide();
+  if(e.key==='ArrowLeft') prevSlide();
+});
+update();
+</script>
+</body>
+</html>
